@@ -1,0 +1,6 @@
+-- AlterTable PrintJob
+ALTER TABLE "PrintJob" ADD COLUMN "jobKind" TEXT NOT NULL DEFAULT 'SALE';
+ALTER TABLE "PrintJob" ADD COLUMN "attemptCount" INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE "PrintJob" ADD COLUMN "isCopy" BOOLEAN NOT NULL DEFAULT 0;
+
+CREATE INDEX IF NOT EXISTS "PrintJob_status_idx" ON "PrintJob"("status");

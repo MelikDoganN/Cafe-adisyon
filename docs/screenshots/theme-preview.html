@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kafe Sanatt — Tema Önizleme</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #17324D;
+      --coral: #FF6B4A;
+      --coral-hover: #E95636;
+      --teal: #20A486;
+      --teal-hover: #16846C;
+      --gold: #F4B740;
+      --bg: #F4F7FA;
+      --card: #FFFFFF;
+      --secondary: #EDF3F7;
+      --text: #172B3A;
+      --muted: #647787;
+      --faint: #94A3AF;
+      --border: #DCE5EC;
+      --empty-bg: #E4F6F1;
+      --empty-bd: #BCE8DC;
+      --occ-bg: #FFF0EC;
+      --occ-bd: #FFD2C8;
+      --navy-soft: #E8F0F7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "DM Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    h1 { margin: 0 0 8px; color: var(--navy); }
+    .sub { color: var(--muted); margin-bottom: 24px; }
+    .grid { display: grid; gap: 20px; }
+    .screen {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(23,50,77,.07);
+      overflow: hidden;
+    }
+    .screen h2 {
+      margin: 0;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--navy);
+    }
+    .row { display: flex; min-height: 280px; }
+    .sidebar {
+      width: 72px;
+      background: var(--navy);
+      color: #C9D8E5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+    }
+    .sidebar.expanded { width: 220px; align-items: stretch; padding: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--coral); color: #fff;
+      display: grid; place-items: center; font-weight: 700;
+    }
+    .nav-item {
+      height: 40px; border-radius: 10px; display: flex; align-items: center;
+      gap: 10px; padding: 0 12px; color: #D8E4ED; font-size: 13px;
+    }
+    .nav-item.active { background: var(--teal); color: #fff; }
+    .main { flex: 1; background: var(--bg); padding: 16px; }
+    .topbar {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; display: flex; justify-content: space-between; margin-bottom: 14px;
+    }
+    .tables { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .table {
+      border-radius: 14px; padding: 12px; min-height: 120px;
+      box-shadow: 0 4px 14px rgba(23,50,77,.07);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .table.empty { background: var(--empty-bg); border: 1px solid var(--empty-bd); }
+    .table.occ { background: var(--occ-bg); border: 1px solid var(--occ-bd); }
+    .badge { font-size: 11px; font-weight: 600; background: #fff; border-radius: 999px; padding: 2px 8px; }
+    .badge.empty { color: var(--teal); }
+    .badge.occ { color: var(--coral); }
+    .cta {
+      height: 32px; border-radius: 10px; color: #fff; display: grid; place-items: center;
+      font-size: 12px; font-weight: 600;
+    }
+    .cta.teal { background: var(--teal); }
+    .cta.coral { background: var(--coral); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 36px; padding: 0 14px; border-radius: 8px; border: none;
+      font-weight: 600; font-size: 13px; color: #fff; background: var(--coral);
+      box-shadow: 0 4px 14px rgba(255,107,74,.28);
+    }
+    .btn.outline {
+      background: #fff; color: var(--navy); border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 14px; }
+    .cat {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 4px 14px rgba(23,50,77,.07);
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px; }
+    .swatch { width: 72px; text-align: center; font-size: 11px; color: var(--muted); }
+    .swatch i {
+      display: block; height: 44px; border-radius: 10px; margin-bottom: 6px;
+      border: 1px solid var(--border);
+    }
+    .palette { display: flex; gap: 8px; padding: 14px; }
+    .palette button {
+      width: 32px; height: 32px; border-radius: 50%; border: none; position: relative;
+    }
+    .palette button.sel { outline: 2px solid var(--navy); outline-offset: 2px; }
+    .label { font-size: 11px; color: var(--muted); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Kafe Sanatt — Modern Tema</h1>
+  <p class="sub">Lacivert · Mercan · Turkuaz · Altın · Soğuk gri-mavi yüzeyler (bej/kahverengi yok)</p>
+
+  <div class="screen" style="margin-bottom:20px" id="palette">
+    <h2>Renk sistemi</h2>
+    <div class="swatches">
+      <div class="swatch"><i style="background:#17324D"></i>Navy</div>
+      <div class="swatch"><i style="background:#FF6B4A"></i>Coral</div>
+      <div class="swatch"><i style="background:#20A486"></i>Teal</div>
+      <div class="swatch"><i style="background:#F4B740"></i>Gold</div>
+      <div class="swatch"><i style="background:#F4F7FA"></i>BG</div>
+      <div class="swatch"><i style="background:#FFFFFF"></i>Card</div>
+      <div class="swatch"><i style="background:#EDF3F7"></i>Secondary</div>
+      <div class="swatch"><i style="background:#DCE5EC"></i>Border</div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="screen" id="sidebar-collapsed">
+      <h2>Sol menü — kapalı</h2>
+      <div class="row">
+        <div class="sidebar">
+          <div class="logo">KS</div>
+          <div class="nav-item active" style="width:40px;justify-content:center;padding:0">●</div>
+          <div class="nav-item" style="width:40px;justify-content:center;padding:0">○</div>
+          <div class="nav-item" style="width:40px;justify-content:center;padding:0">○</div>
+        </div>
+        <div class="main">
+          <div class="topbar">
+            <div>
+              <strong style="color:var(--navy)">Masalar</strong>
+              <div class="label">Siparişleri yönetin</div>
+            </div>
+            <span class="badge empty" style="align-self:center">Kasa Açık</span>
+          </div>
+          <button class="btn">+ Yeni Masa</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="sidebar-open">
+      <h2>Sol menü — açık</h2>
+      <div class="row">
+        <div class="sidebar expanded">
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+            <div class="logo">KS</div>
+            <div>
+              <div style="color:#fff;font-weight:700;font-size:13px">Sanat Kafe</div>
+              <div style="color:#9BB0C2;font-size:11px">Adisyon & Kasa</div>
+            </div>
+          </div>
+          <div class="label" style="color:#9BB0C2;margin:6px 0 4px">ANA İŞLEMLER</div>
+          <div class="nav-item active">Masalar</div>
+          <div class="nav-item">Hızlı Satış</div>
+          <div class="label" style="color:#9BB0C2;margin:10px 0 4px">YÖNETİM</div>
+          <div class="nav-item">Ürünler</div>
+          <div class="nav-item">Kategoriler</div>
+        </div>
+        <div class="main"><div class="label">İçerik alanı itilir — overlay değil</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" style="margin-top:20px" id="tables">
+    <h2>Masalar — boş / dolu</h2>
+    <div style="padding:14px">
+      <div class="tables">
+        <div class="table empty">
+          <div style="display:flex;justify-content:space-between">
+            <strong>Salon 1</strong><span class="badge empty">Boş</span>
+          </div>
+          <div class="cta teal">Sipariş Aç</div>
+        </div>
+        <div class="table occ">
+          <div style="display:flex;justify-content:space-between">
+            <strong>Salon 2</strong><span class="badge occ">Dolu</span>
+          </div>
+          <div style="font-weight:700">185,00 ₺</div>
+          <div class="cta coral">Adisyona Git</div>
+        </div>
+        <div class="table empty">
+          <div style="display:flex;justify-content:space-between">
+            <strong>Bahçe 1</strong><span class="badge empty">Boş</span>
+          </div>
+          <div class="cta teal">Sipariş Aç</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:20px">
+    <div class="screen" id="categories">
+      <h2>Kategoriler</h2>
+      <div style="padding:14px;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--border)">
+        <input style="flex:1;height:36px;border:1px solid var(--border);border-radius:8px;padding:0 10px" value="Soğuk İçecekler" />
+        <div class="palette">
+          <button class="sel" style="background:#FF6B4A"></button>
+          <button style="background:#20A486"></button>
+          <button style="background:#3B82F6"></button>
+          <button style="background:#F4B740"></button>
+        </div>
+        <button class="btn">Kategori Ekle</button>
+      </div>
+      <div class="cats">
+        <div class="cat"><div style="display:flex;gap:8px;align-items:center"><span class="dot" style="background:#FF6B4A"></span><div><strong>Sıcak İçecekler</strong><div class="label">8 ürün</div></div></div><span class="badge empty">Aktif</span></div>
+        <div class="cat"><div style="display:flex;gap:8px;align-items:center"><span class="dot" style="background:#20A486"></span><div><strong>Soğuk İçecekler</strong><div class="label">5 ürün</div></div></div><span class="badge empty">Aktif</span></div>
+      </div>
+    </div>
+
+    <div class="screen" id="order">
+      <h2>Adisyon / ürün kartları</h2>
+      <div style="display:grid;grid-template-columns:1fr 140px;gap:10px;padding:14px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div style="border:1px solid var(--border);border-radius:12px;padding:10px;background:#fff;box-shadow:0 4px 14px rgba(23,50,77,.07)">
+            <div style="height:48px;background:var(--navy-soft);border-radius:8px;margin-bottom:8px"></div>
+            <strong>Türk Kahvesi</strong>
+            <div style="color:var(--coral);font-weight:700;margin-top:4px">60,00 ₺</div>
+          </div>
+          <div style="border:1px solid var(--teal);border-radius:12px;padding:10px;background:#fff;box-shadow:0 8px 22px rgba(23,50,77,.12)">
+            <div style="height:48px;background:var(--navy-soft);border-radius:8px;margin-bottom:8px"></div>
+            <strong>Çay</strong>
+            <div style="color:var(--coral);font-weight:700;margin-top:4px">25,00 ₺</div>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:12px;padding:10px;background:#fff">
+          <strong style="color:var(--navy)">Adisyon</strong>
+          <div class="label" style="margin:8px 0">Çay × 2</div>
+          <div style="font-weight:700;color:var(--coral);margin:12px 0">50,00 ₺</div>
+          <div class="cta teal">Ödeme Al</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:20px">
+    <div class="screen" id="settings">
+      <h2>Ayarlar / Gün Sonu kartları</h2>
+      <div style="padding:14px;display:grid;gap:10px">
+        <div style="border:1px solid var(--border);border-radius:12px;padding:14px;background:#fff;box-shadow:0 4px 14px rgba(23,50,77,.07)">
+          <strong style="color:var(--navy)">İşletme Bilgileri</strong>
+          <div class="label">Beyaz kart · gri-mavi sınır · soğuk gölge</div>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:12px;padding:14px;background:#fff;box-shadow:0 4px 14px rgba(23,50,77,.07)">
+          <strong style="color:var(--navy)">Gün Sonu Özeti</strong>
+          <div style="margin-top:8px;font-size:22px;font-weight:700;color:var(--coral)">12.450,00 ₺</div>
+        </div>
+      </div>
+    </div>
+    <div class="screen" id="customers">
+      <h2>Cari / butonlar</h2>
+      <div style="padding:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn">Kaydet</button>
+        <button class="btn" style="background:var(--teal);box-shadow:none">Satışı Tamamla</button>
+        <button class="btn outline">İptal</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

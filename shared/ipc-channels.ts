@@ -1,0 +1,123 @@
+export const IPC = {
+  APP_GET_STATUS: 'app:get-status',
+  APP_GET_VERSION: 'app:get-version',
+  APP_RESTART: 'app:restart',
+  APP_OPEN_PATH: 'app:open-path',
+
+  SETUP_GET: 'setup:get',
+  SETUP_COMPLETE: 'setup:complete',
+  SETUP_PICK_LOGO: 'setup:pick-logo',
+
+  AUTH_LOGIN: 'auth:login',
+  AUTH_LOGOUT: 'auth:logout',
+  AUTH_CURRENT_USER: 'auth:current-user',
+  AUTH_ENSURE_SESSION: 'auth:ensure-session',
+  AUTH_CHANGE_PASSWORD: 'auth:change-password',
+  AUTH_RESET_PASSWORD: 'auth:reset-password',
+
+  USERS_LIST: 'users:list',
+  USERS_CREATE: 'users:create',
+  USERS_UPDATE: 'users:update',
+  USERS_SET_ACTIVE: 'users:set-active',
+
+  AREAS_LIST: 'areas:list',
+  AREAS_CREATE: 'areas:create',
+  AREAS_UPDATE: 'areas:update',
+  AREAS_REORDER: 'areas:reorder',
+  AREAS_SET_ACTIVE: 'areas:set-active',
+
+  TABLES_LIST: 'tables:list',
+  TABLES_CREATE: 'tables:create',
+  TABLES_CREATE_BULK: 'tables:create-bulk',
+  TABLES_UPDATE: 'tables:update',
+  TABLES_REORDER: 'tables:reorder',
+  TABLES_SET_ACTIVE: 'tables:set-active',
+  TABLES_DELETE: 'tables:delete',
+  TABLES_SET_STATUS: 'tables:set-status',
+
+  CATEGORIES_LIST: 'categories:list',
+  CATEGORIES_CREATE: 'categories:create',
+  CATEGORIES_UPDATE: 'categories:update',
+  CATEGORIES_REORDER: 'categories:reorder',
+  CATEGORIES_SET_ACTIVE: 'categories:set-active',
+
+  PRODUCTS_LIST: 'products:list',
+  PRODUCTS_GET: 'products:get',
+  PRODUCTS_CREATE: 'products:create',
+  PRODUCTS_UPDATE: 'products:update',
+  PRODUCTS_SET_ACTIVE: 'products:set-active',
+  PRODUCTS_BULK_PRICE: 'products:bulk-price',
+  PRODUCTS_PICK_IMAGE: 'products:pick-image',
+  PRODUCTS_REMOVE_IMAGE: 'products:remove-image',
+  PRODUCTS_DISCARD_PENDING_IMAGE: 'products:discard-pending-image',
+
+  ORDERS_GET_OPEN_BY_TABLE: 'orders:get-open-by-table',
+  ORDERS_OPEN: 'orders:open',
+  ORDERS_ADD_ITEM: 'orders:add-item',
+  ORDERS_UPDATE_ITEM: 'orders:update-item',
+  ORDERS_CANCEL_ITEM: 'orders:cancel-item',
+  ORDERS_APPLY_DISCOUNT: 'orders:apply-discount',
+  ORDERS_SET_NOTE: 'orders:set-note',
+  ORDERS_TRANSFER: 'orders:transfer',
+  ORDERS_MERGE: 'orders:merge',
+  ORDERS_SPLIT: 'orders:split',
+  ORDERS_CANCEL_SPLIT: 'orders:cancel-split',
+  ORDERS_CANCEL: 'orders:cancel',
+  ORDERS_GET: 'orders:get',
+
+  SALES_QUICK: 'sales:quick',
+  SALES_PAY_ORDER: 'sales:pay-order',
+  SALES_PAY_SELECTED: 'sales:pay-selected',
+  SALES_GET: 'sales:get',
+  SALES_LIST: 'sales:list',
+  SALES_CANCEL: 'sales:cancel',
+  SALES_REFUND: 'sales:refund',
+  REFUNDS_LIST: 'refunds:list',
+  PRINT_REFUND: 'print:refund',
+
+  CUSTOMERS_LIST: 'customers:list',
+  CUSTOMERS_CREATE: 'customers:create',
+  CUSTOMERS_UPDATE: 'customers:update',
+  CUSTOMERS_GET: 'customers:get',
+  CUSTOMERS_LEDGER: 'customers:ledger',
+  CUSTOMERS_COLLECT: 'customers:collect',
+  CUSTOMERS_ADJUST: 'customers:adjust',
+  CUSTOMERS_REVERSE_ENTRY: 'customers:reverse-entry',
+
+  CASH_GET_OPEN: 'cash:get-open',
+  CASH_OPEN: 'cash:open',
+  CASH_CLOSE: 'cash:close',
+  CASH_MOVEMENTS: 'cash:movements',
+  CASH_ADD_MOVEMENT: 'cash:add-movement',
+
+  DASHBOARD_TODAY: 'dashboard:today',
+
+  DAYEND_PREVIEW: 'dayend:preview',
+  DAYEND_FINALIZE: 'dayend:finalize',
+  DAYEND_LIST: 'dayend:list',
+  DAYEND_GET: 'dayend:get',
+
+  REPORTS_SUMMARY: 'reports:summary',
+  REPORTS_EXPORT_CSV: 'reports:export-csv',
+  REPORTS_EXPORT_PDF: 'reports:export-pdf',
+
+  PRINT_LIST_PRINTERS: 'print:list-printers',
+  PRINT_RECEIPT: 'print:receipt',
+  PRINT_TEST: 'print:test',
+  PRINT_LAST: 'print:last',
+  PRINT_PREVIEW: 'print:preview',
+  PRINT_STATUS: 'print:status',
+
+  SETTINGS_GET: 'settings:get',
+  SETTINGS_UPDATE: 'settings:update',
+  SETTINGS_FACTORY_RESET: 'settings:factory-reset',
+
+  BACKUP_CREATE: 'backup:create',
+  BACKUP_LIST: 'backup:list',
+  BACKUP_RESTORE: 'backup:restore',
+  BACKUP_CHOOSE_DIR: 'backup:choose-dir',
+
+  AUDIT_LIST: 'audit:list'
+} as const
+
+export type IpcChannel = (typeof IPC)[keyof typeof IPC]

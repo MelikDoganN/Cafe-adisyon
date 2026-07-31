@@ -1,0 +1,17 @@
+node_modules
+dist
+out
+release
+*.log
+.env
+.env.local
+.DS_Store
+coverage
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+dev-data
+.vscode
+.idea
+*.tsbuildinfo

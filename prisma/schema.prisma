@@ -1,0 +1,748 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  CASHIER
+}
+
+enum TableStatus {
+  EMPTY
+  OCCUPIED
+  BILL_REQUESTED
+  RESERVED
+  INACTIVE
+}
+
+enum OrderStatus {
+  OPEN
+  CLOSED
+  CANCELLED
+  TRANSFERRED
+}
+
+enum SaleStatus {
+  COMPLETED
+  CANCELLED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  CREDIT
+  COMP
+  MIXED
+}
+
+enum PaymentStatus {
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+enum CashMovementType {
+  SALE_RECEIPT
+  CUSTOMER_RECEIPT
+  CASH_IN
+  CASH_OUT
+  EXPENSE
+  REFUND
+  CANCEL_REVERSAL
+  OPENING
+  CLOSING_ADJUSTMENT
+}
+
+enum LedgerEntryType {
+  SALE_DEBIT
+  PAYMENT_CREDIT
+  ADJUSTMENT_DEBIT
+  ADJUSTMENT_CREDIT
+  OPENING_BALANCE
+  REVERSAL
+}
+
+enum RefundType {
+  FULL
+  PARTIAL
+  ITEM
+  FULL_CANCELLATION
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGIN_FAILED
+  LOGOUT
+  PAYMENT
+  CANCEL
+  REFUND
+  DISCOUNT
+  TRANSFER
+  MERGE
+  SPLIT
+  DAY_END
+  BACKUP
+  RESTORE
+  SETTINGS
+  PRICE_CHANGE
+  FACTORY_RESET
+}
+
+enum SaleSource {
+  TABLE
+  QUICK
+}
+
+enum PrintJobStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum BackupStatus {
+  SUCCESS
+  FAILED
+  CORRUPTED
+}
+
+model Business {
+  id                String   @id @default(cuid())
+  name              String
+  ownerName         String
+  phone             String?
+  address           String?
+  taxNumber         String?
+  taxOffice         String?
+  currency          String   @default("TRY")
+  defaultVatRate    Int      @default(10)
+  receiptHeader     String?
+  receiptFooter     String?
+  paperWidth        Int      @default(80)
+  logoPath          String?
+  setupCompleted    Boolean  @default(false)
+  demoDataInstalled Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model AppSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  displayName  String
+  passwordHash String
+  role         UserRole  @default(CASHIER)
+  isActive     Boolean   @default(true)
+  canDiscount  Boolean   @default(false)
+  maxDiscountPct Int     @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deactivatedAt DateTime?
+
+  sessions          UserSession[]
+  openedOrders      Order[]              @relation("OrderOpenedBy")
+  closedOrders      Order[]              @relation("OrderClosedBy")
+  orderItems        OrderItem[]
+  cancellations     OrderItemCancellation[]
+  sales             Sale[]               @relation("SaleCreatedBy")
+  cancelledSales    Sale[]               @relation("SaleCancelledBy")
+  payments          Payment[]
+  refunds           Refund[]
+  cashSessions      CashSession[]        @relation("CashOpenedBy")
+  closedCashSessions CashSession[]       @relation("CashClosedBy")
+  cashMovements     CashMovement[]
+  dayEndClosures    DayEndClosure[]
+  ledgerEntries     CustomerLedgerEntry[]
+  auditLogs         AuditLog[]
+  printJobs         PrintJob[]
+  backupRecords     BackupRecord[]
+}
+
+model UserSession {
+  id           String    @id @default(cuid())
+  userId       String
+  startedAt    DateTime  @default(now())
+  endedAt      DateTime?
+  ipHint       String?
+  userAgent    String?
+  user         User      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model Area {
+  id        String   @id @default(cuid())
+  name      String
+  color     String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tables    Table[]
+
+  @@index([isActive, sortOrder])
+}
+
+model Table {
+  id           String      @id @default(cuid())
+  areaId       String
+  name         String
+  capacity     Int         @default(4)
+  sortOrder    Int         @default(0)
+  status       TableStatus @default(EMPTY)
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  area         Area        @relation(fields: [areaId], references: [id])
+  orders       Order[]
+  sales        Sale[]
+  mergedIntoId String?
+  mergedInto   Table?      @relation("TableMerge", fields: [mergedIntoId], references: [id])
+  mergedTables Table[]     @relation("TableMerge")
+
+  @@unique([areaId, name])
+  @@index([status])
+  @@index([areaId, sortOrder])
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  color       String    @default("#1F4E79")
+  icon        String?
+  imagePath   String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@index([isActive, sortOrder])
+}
+
+model Product {
+  id            String    @id @default(cuid())
+  categoryId    String
+  name          String
+  shortName     String?
+  description   String?
+  salePrice     Int
+  costPrice     Int?
+  vatRate       Int       @default(10)
+  productCode   String?
+  barcode       String?
+  isFavorite    Boolean   @default(false)
+  sortOrder     Int       @default(0)
+  isActive      Boolean   @default(true)
+  isAvailable   Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  category      Category  @relation(fields: [categoryId], references: [id])
+  images        ProductImage[]
+  priceHistory  PriceHistory[]
+  orderItems    OrderItem[]
+  saleItems     SaleItem[]
+
+  @@index([categoryId, sortOrder])
+  @@index([isActive, isAvailable])
+  @@index([barcode])
+  @@index([name])
+}
+
+model ProductImage {
+  id         String   @id @default(cuid())
+  productId  String
+  filePath   String
+  isPrimary  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model PriceHistory {
+  id         String   @id @default(cuid())
+  productId  String
+  oldPrice   Int
+  newPrice   Int
+  reason     String?
+  changedById String?
+  createdAt  DateTime @default(now())
+  product    Product  @relation(fields: [productId], references: [id])
+
+  @@index([productId, createdAt])
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  orderNumber     String      @unique
+  tableId         String?
+  status          OrderStatus @default(OPEN)
+  guestCount      Int         @default(1)
+  note            String?
+  subtotal        Int         @default(0)
+  discountAmount  Int         @default(0)
+  discountPercent Int         @default(0)
+  total           Int         @default(0)
+  paidAmount      Int         @default(0)
+  openedById      String
+  closedById      String?
+  openedAt        DateTime    @default(now())
+  closedAt        DateTime?
+  cancelledAt     DateTime?
+  cancelReason    String?
+  parentOrderId   String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  table           Table?      @relation(fields: [tableId], references: [id])
+  openedBy        User        @relation("OrderOpenedBy", fields: [openedById], references: [id])
+  closedBy        User?       @relation("OrderClosedBy", fields: [closedById], references: [id])
+  parentOrder     Order?      @relation("OrderSplit", fields: [parentOrderId], references: [id])
+  childOrders     Order[]     @relation("OrderSplit")
+  items           OrderItem[]
+  sales           Sale[]
+
+  @@index([status])
+  @@index([tableId, status])
+  @@index([openedAt])
+}
+
+model OrderItem {
+  id              String   @id @default(cuid())
+  orderId         String
+  productId       String?
+  productName     String
+  unitPrice       Int
+  quantity        Int      @default(1)
+  paidQuantity    Int      @default(0)
+  note            String?
+  isComplimentary Boolean  @default(false)
+  discountAmount  Int      @default(0)
+  lineTotal       Int      @default(0)
+  vatRate         Int      @default(10)
+  addedById       String
+  addedAt         DateTime @default(now())
+  isCancelled     Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  /// Kaynak kalem (bölme / seçili ödeme izi)
+  sourceItemId    String?
+
+  order           Order    @relation(fields: [orderId], references: [id])
+  product         Product? @relation(fields: [productId], references: [id])
+  addedBy         User     @relation(fields: [addedById], references: [id])
+  cancellations   OrderItemCancellation[]
+  saleItems       SaleItem[]
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderItemCancellation {
+  id          String   @id @default(cuid())
+  orderItemId String
+  quantity    Int
+  reason      String
+  cancelledById String
+  createdAt   DateTime @default(now())
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id])
+  cancelledBy User     @relation(fields: [cancelledById], references: [id])
+
+  @@index([orderItemId])
+}
+
+model Sale {
+  id              String      @id @default(cuid())
+  saleNumber      String      @unique
+  source          SaleSource  @default(TABLE)
+  status          SaleStatus  @default(COMPLETED)
+  orderId         String?
+  tableId         String?
+  tableName       String?
+  customerId      String?
+  guestCount      Int         @default(1)
+  subtotal        Int         @default(0)
+  discountAmount  Int         @default(0)
+  total           Int         @default(0)
+  paidAmount      Int         @default(0)
+  changeAmount    Int         @default(0)
+  note            String?
+  createdById     String
+  cancelledById   String?
+  cancelReason    String?
+  cancelledAt     DateTime?
+  soldAt          DateTime    @default(now())
+  openedAt        DateTime?
+  closedAt        DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  order           Order?      @relation(fields: [orderId], references: [id])
+  table           Table?      @relation(fields: [tableId], references: [id])
+  customer        Customer?   @relation(fields: [customerId], references: [id])
+  createdBy       User        @relation("SaleCreatedBy", fields: [createdById], references: [id])
+  cancelledBy     User?       @relation("SaleCancelledBy", fields: [cancelledById], references: [id])
+  items           SaleItem[]
+  payments        Payment[]
+  refunds         Refund[]
+  cashMovements   CashMovement[]
+  ledgerEntries   CustomerLedgerEntry[]
+  printJobs       PrintJob[]
+
+  @@index([soldAt])
+  @@index([status])
+  @@index([source])
+  @@index([customerId])
+  @@index([createdById])
+}
+
+model SaleItem {
+  id              String   @id @default(cuid())
+  saleId          String
+  orderItemId     String?
+  productId       String?
+  productName     String
+  categoryName    String?
+  imageFileName   String?
+  unitPrice       Int
+  costPrice       Int?
+  quantity        Int
+  returnedQuantity Int     @default(0)
+  cancelledQuantity Int    @default(0)
+  discountAmount  Int      @default(0)
+  lineTotal       Int
+  vatRate         Int
+  isComplimentary Boolean  @default(false)
+  note            String?
+  createdAt       DateTime @default(now())
+
+  sale            Sale     @relation(fields: [saleId], references: [id])
+  orderItem       OrderItem? @relation(fields: [orderItemId], references: [id])
+  product         Product? @relation(fields: [productId], references: [id])
+  refundItems     RefundItem[]
+
+  @@index([saleId])
+  @@index([productId])
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  saleId        String
+  method        PaymentMethod
+  status        PaymentStatus @default(COMPLETED)
+  amount        Int
+  receivedAmount Int?
+  changeAmount  Int?
+  customerId    String?
+  note          String?
+  createdById   String
+  createdAt     DateTime      @default(now())
+  cancelledAt   DateTime?
+
+  sale          Sale          @relation(fields: [saleId], references: [id])
+  customer      Customer?     @relation(fields: [customerId], references: [id])
+  createdBy     User          @relation(fields: [createdById], references: [id])
+
+  @@index([saleId])
+  @@index([method])
+  @@index([createdAt])
+}
+
+model Refund {
+  id                       String     @id @default(cuid())
+  refundNumber             String     @unique
+  saleId                   String
+  type                     RefundType
+  amount                   Int
+  reason                   String
+  note                     String?
+  /// CASH | CARD | CREDIT | COMP | MIXED
+  refundMethod             String     @default("CASH")
+  cashAmount               Int        @default(0)
+  cardAmount               Int        @default(0)
+  creditAmount             Int        @default(0)
+  compAmount               Int        @default(0)
+  idempotencyKey           String?    @unique
+  /// Satışın ait olduğu (kapanmış) gün sonu — eski snapshot bağını korur
+  originalDayEndClosureId  String?
+  /// İşlemin yansıdığı gün sonu (finalize sonrası dolar; aktif dönemde null)
+  dayEndClosureId          String?
+  isPriorPeriod            Boolean    @default(false)
+  createdById              String
+  createdAt                DateTime   @default(now())
+
+  sale                     Sale       @relation(fields: [saleId], references: [id])
+  createdBy                User       @relation(fields: [createdById], references: [id])
+  items                    RefundItem[]
+  cashMovements            CashMovement[]
+
+  @@index([saleId])
+  @@index([createdAt])
+  @@index([type])
+  @@index([isPriorPeriod])
+  @@index([originalDayEndClosureId])
+}
+
+model RefundItem {
+  id                   String   @id @default(cuid())
+  refundId             String
+  saleItemId           String
+  productNameSnapshot  String?
+  quantity             Int
+  unitPrice            Int      @default(0)
+  discountShare        Int      @default(0)
+  amount               Int
+  refund               Refund   @relation(fields: [refundId], references: [id])
+  saleItem             SaleItem @relation(fields: [saleItemId], references: [id])
+
+  @@index([refundId])
+  @@index([saleItemId])
+}
+
+model Exchange {
+  id              String   @id @default(cuid())
+  originalSaleId  String
+  refundId        String?
+  newSaleId       String?
+  reason          String
+  differenceAmount Int     @default(0)
+  createdById     String
+  createdAt       DateTime @default(now())
+  items           ExchangeItem[]
+
+  @@index([originalSaleId])
+  @@index([createdAt])
+}
+
+model ExchangeItem {
+  id             String @id @default(cuid())
+  exchangeId     String
+  direction      String // OUT | IN
+  productId      String?
+  productName    String
+  quantity       Int
+  unitPrice      Int
+  lineTotal      Int
+  exchange       Exchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
+
+  @@index([exchangeId])
+}
+
+model Customer {
+  id             String   @id @default(cuid())
+  name           String
+  phone          String?
+  address        String?
+  note           String?
+  creditLimit    Int?
+  openingBalance Int      @default(0)
+  balance        Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  sales          Sale[]
+  payments       Payment[]
+  ledgerEntries  CustomerLedgerEntry[]
+
+  @@index([name])
+  @@index([phone])
+  @@index([isActive])
+}
+
+model CustomerLedgerEntry {
+  id            String          @id @default(cuid())
+  customerId    String
+  type          LedgerEntryType
+  debit         Int             @default(0)
+  credit        Int             @default(0)
+  balanceAfter  Int
+  description   String?
+  referenceNo   String?
+  saleId        String?
+  createdById   String
+  createdAt     DateTime        @default(now())
+  reversedAt    DateTime?
+  reversesId    String?
+
+  customer      Customer        @relation(fields: [customerId], references: [id])
+  sale          Sale?           @relation(fields: [saleId], references: [id])
+  createdBy     User            @relation(fields: [createdById], references: [id])
+  reverses      CustomerLedgerEntry? @relation("LedgerReversal", fields: [reversesId], references: [id])
+  reversedBy    CustomerLedgerEntry[] @relation("LedgerReversal")
+
+  @@index([customerId, createdAt])
+  @@index([saleId])
+}
+
+model CashSession {
+  id              String    @id @default(cuid())
+  openedById      String
+  closedById      String?
+  openingCash     Int       @default(0)
+  expectedCash    Int?
+  countedCash     Int?
+  cashDifference  Int?
+  cardTotal       Int?
+  creditTotal     Int?
+  expenseTotal    Int?
+  salesTotal      Int?
+  note            String?
+  openedAt        DateTime  @default(now())
+  closedAt        DateTime?
+  isOpen          Boolean   @default(true)
+
+  openedBy        User      @relation("CashOpenedBy", fields: [openedById], references: [id])
+  closedBy        User?     @relation("CashClosedBy", fields: [closedById], references: [id])
+  movements       CashMovement[]
+  dayEndClosures  DayEndClosure[]
+
+  @@index([isOpen])
+  @@index([openedAt])
+}
+
+model CashMovement {
+  id               String           @id @default(cuid())
+  cashSessionId    String?
+  dayEndClosureId  String?
+  type             CashMovementType
+  amount           Int
+  category         String?
+  description      String?
+  referenceNo      String?
+  saleId           String?
+  refundId         String?
+  createdById      String
+  createdAt        DateTime         @default(now())
+  reversedAt       DateTime?
+
+  cashSession      CashSession?     @relation(fields: [cashSessionId], references: [id])
+  dayEndClosure    DayEndClosure?   @relation(fields: [dayEndClosureId], references: [id])
+  sale             Sale?            @relation(fields: [saleId], references: [id])
+  refund           Refund?          @relation(fields: [refundId], references: [id])
+  createdBy        User             @relation(fields: [createdById], references: [id])
+
+  @@index([cashSessionId, createdAt])
+  @@index([dayEndClosureId])
+  @@index([dayEndClosureId, createdAt])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model DayEndClosure {
+  id            String   @id @default(cuid())
+  cashSessionId String?
+  closedById    String
+  periodStart   DateTime
+  periodEnd     DateTime
+  summaryJson   String
+  isFinalized   Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  cashSession   CashSession? @relation(fields: [cashSessionId], references: [id])
+  closedBy      User         @relation(fields: [closedById], references: [id])
+  snapshot      DayEndSnapshot?
+  cashMovements CashMovement[]
+
+  @@index([periodStart, periodEnd])
+  @@index([createdAt])
+}
+
+model DayEndSnapshot {
+  id              String        @id @default(cuid())
+  dayEndClosureId String        @unique
+  payloadJson     String
+  createdAt       DateTime      @default(now())
+  dayEndClosure   DayEndClosure @relation(fields: [dayEndClosureId], references: [id])
+}
+
+model PrintJob {
+  id           String         @id @default(cuid())
+  saleId       String?
+  printerName  String?
+  paperWidth   Int            @default(80)
+  content      String
+  status       PrintJobStatus @default(PENDING)
+  errorMessage String?
+  /// SALE | REFUND | TEST
+  jobKind      String         @default("SALE")
+  attemptCount Int            @default(1)
+  isCopy       Boolean        @default(false)
+  createdById  String?
+  createdAt    DateTime       @default(now())
+  completedAt  DateTime?
+
+  sale         Sale?          @relation(fields: [saleId], references: [id])
+  createdBy    User?          @relation(fields: [createdById], references: [id])
+
+  @@index([createdAt])
+  @@index([saleId])
+  @@index([status])
+}
+
+model BackupRecord {
+  id           String       @id @default(cuid())
+  filePath     String
+  fileSize     Int
+  status       BackupStatus @default(SUCCESS)
+  isAutomatic  Boolean      @default(false)
+  note         String?
+  createdById  String?
+  createdAt    DateTime     @default(now())
+  createdBy    User?        @relation(fields: [createdById], references: [id])
+
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  userId     String?
+  action     AuditAction
+  entityType String?
+  entityId   String?
+  summary    String
+  beforeJson String?
+  afterJson  String?
+  createdAt  DateTime    @default(now())
+  user       User?       @relation(fields: [userId], references: [id])
+
+  @@index([createdAt])
+  @@index([userId])
+  @@index([action])
+  @@index([entityType, entityId])
+}
+
+model LoginAttempt {
+  id         String   @id @default(cuid())
+  username   String
+  success    Boolean
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  @@index([username, createdAt])
+  @@index([createdAt])
+}
+
+model SequenceCounter {
+  id      String @id
+  value   Int    @default(0)
+  prefix  String @default("")
+}
